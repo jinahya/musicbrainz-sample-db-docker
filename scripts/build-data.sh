@@ -55,6 +55,13 @@ docker run --rm --platform "$PLATFORM" --network "$NAME" \
   -v "${NAME}-dump:/media/dbdump" \
   "$MB_IMAGE" createdb.sh -sample -fetch -wget-opts "--progress=dot:giga"
 
+# The dump's license text, shipped in the image (CC BY-NC-SA 3.0 US). COPYING is near the
+# start of the archive, so --occurrence=1 stops without decompressing the rest.
+docker run --rm --platform "$PLATFORM" -v "${NAME}-dump:/media/dbdump:ro" --entrypoint tar \
+  "$MB_IMAGE" -xJOf /media/dbdump/mbdump-sample.tar.xz --occurrence=1 COPYING > "${OUT_DIR}/COPYING"
+grep -q "Attribution-NonCommercial-ShareAlike 3.0" "${OUT_DIR}/COPYING" \
+  || { echo "Unexpected license in the dump's COPYING, review it before publishing" >&2; exit 1; }
+
 echo "==> Analyzing, trimming WAL and shutting down cleanly"
 psql_db() { docker exec "${NAME}-db" psql -U musicbrainz -d musicbrainz_db -qAt "$@"; }
 psql_db -c "VACUUM ANALYZE"

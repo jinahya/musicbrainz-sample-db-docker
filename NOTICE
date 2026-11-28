@@ -1,0 +1,32 @@
+musicbrainz-sample-db
+=====================
+
+This image contains data from MusicBrainz (https://musicbrainz.org),
+provided by the MetaBrainz Foundation (https://metabrainz.org).
+It is an unofficial image, not affiliated with or endorsed by MetaBrainz.
+
+Data source: the MusicBrainz sample database dump
+  https://data.metabrainz.org/pub/musicbrainz/data/sample/
+
+License of the data
+-------------------
+The sample dump is distributed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 3.0 United States license
+(CC BY-NC-SA 3.0 US). Its full text, exactly as shipped in the dump, is in
+the COPYING file next to this one. Deed:
+  https://creativecommons.org/licenses/by-nc-sa/3.0/us/
+
+MusicBrainz releases its core data (artists, releases, release groups,
+recordings, mediums, tracks, labels, areas, works, relationships, ...) under
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Supplementary
+data (annotations, tags, ratings, edit history, editor data, statistics)
+is CC BY-NC-SA 3.0. See https://musicbrainz.org/doc/About/Data_License.
+
+This image redistributes the data under CC BY-NC-SA 3.0 US, for
+non-commercial use. For commercial use of the non-CC0 data, see
+https://metabrainz.org/supporters.
+
+Software
+--------
+PostgreSQL: PostgreSQL License (https://www.postgresql.org/about/licence/).
+Base image: https://hub.docker.com/_/postgres (build files MIT-licensed).

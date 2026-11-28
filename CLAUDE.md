@@ -13,11 +13,13 @@ Image: `ghcr.io/jinahya/musicbrainz-sample-db:{YYYYMMDD,latest}` (published by C
 - `scripts/build-data.sh [linux/<arch>]` — starts `postgres:latest` + the official
   `metabrainz/musicbrainz-docker-musicbrainz` image on a private network, runs
   `createdb.sh -sample -fetch`, VACUUM ANALYZE, trims WAL, clean stop, exports
-  `build/pgdata-<arch>.tar` and `build/SAMPLE_VERSION`. Default platform = Docker host's native arch.
+  `build/pgdata-<arch>.tar`, `build/SAMPLE_VERSION` and `build/COPYING` (dump's license). Default platform = Docker host's native arch.
 - `scripts/smoke-test.sh <image> [platform]` — runs the image, fails if the entrypoint ran initdb or core
   tables are empty. CI runs it before pushing. ~15 s.
 - `docs/SCHEMA.md` — which tables to map for the JPA book (core hierarchy, lookups, extras, mapping notes).
-- `Dockerfile` — `FROM postgres:${POSTGRES_TAG}`; `ADD build/pgdata-${TARGETARCH}.tar` into `PGDATA`.
+- `Dockerfile` — `FROM postgres:${POSTGRES_TAG}`; `ADD build/pgdata-${TARGETARCH}.tar` into `PGDATA`;
+  copies `build/COPYING` + `NOTICE` to `/usr/share/doc/musicbrainz-sample-db/`.
+- `NOTICE` — data attribution and licenses, shipped in the image.
 - `.github/workflows/build.yml` — monthly cron (2nd, 06:00 UTC) + manual dispatch (`force` input).
   Jobs: `check` (read sample/LATEST, skip if tag exists) → `build` matrix on native
   `ubuntu-24.04` / `ubuntu-24.04-arm` runners (frees disk first, removes the MB image after import,
@@ -60,7 +62,12 @@ JDBC: `jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
   schema change (~yearly, e.g. May), bump it to a release matching the new sample dump or the import fails.
   Check tags: `https://hub.docker.com/r/metabrainz/musicbrainz-docker-musicbrainz/tags`.
 - Sample dump: `https://data.metabrainz.org/pub/musicbrainz/data/sample/` (monthly, `LATEST` file).
-- Data is CC0 (MetaBrainz Foundation). Image is unofficial; don't name/brand it as MetaBrainz.
+- **Data license: CC BY-NC-SA 3.0 US, not CC0.** The sample dump's own `COPYING` is BY-NC-SA, and the dump
+  includes supplementary tables (tags, ratings, annotations, edits, editor data). Only MusicBrainz *core*
+  data is CC0. `build-data.sh` extracts `COPYING` into `build/` and fails if it isn't BY-NC-SA, as a signal
+  to re-check. The Dockerfile ships `COPYING` + `NOTICE` in `/usr/share/doc/musicbrainz-sample-db/`, and
+  the OCI license label is `LicenseRef-CC-BY-NC-SA-3.0-US` (SPDX has no US port).
+  Image is unofficial; don't name/brand it as MetaBrainz. Repo code license (LICENSE) is separate (MIT).
 
 ## Status (2026-11-28)
 
@@ -74,4 +81,4 @@ JDBC: `jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
 1. Trigger first CI run: `gh workflow run build -R jinahya/musicbrainz-sample-db-docker` (or Actions tab),
    watch it, fix failures (likely spots: runner disk space, ghcr login/permissions, `imagetools create`).
 2. Make the ghcr package public (Package settings → Change visibility); it is private by default.
-3. Optionally: add a LICENSE for the repo code.
+3. Add LICENSE (MIT) for the repo code; README already links to it.
