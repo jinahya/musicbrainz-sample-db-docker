@@ -1,14 +1,10 @@
+# Build output (imported PostgreSQL data tarballs)
+build/
+
 # Local overrides / secrets
 .env
 .env.*
 compose.override.yaml
-docker-compose.override.yml
-
-# Local data / dumps (if ever bind-mounted instead of using volumes)
-data/
-dumps/
-*.tar.bz2
-*.dump
 
 # OS / editor
 .DS_Store

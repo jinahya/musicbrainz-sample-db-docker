@@ -1,0 +1,97 @@
+name: build
+
+on:
+  schedule:
+    - cron: "0 6 2 * *" # monthly, after the sample dump is published on the 1st
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the tag already exists
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: musicbrainz-sample-db
+  SAMPLE_URL: https://data.metabrainz.org/pub/musicbrainz/data/sample
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      image: ${{ steps.v.outputs.image }}
+      tag: ${{ steps.v.outputs.tag }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: v
+        run: |
+          owner="${{ github.repository_owner }}"
+          image="ghcr.io/${owner,,}/${IMAGE_NAME}"
+          latest="$(curl -fsSL "${SAMPLE_URL}/LATEST")"
+          tag="${latest%%-*}"
+          skip=false
+          if [[ "${{ inputs.force }}" != "true" ]] && docker manifest inspect "${image}:${tag}" >/dev/null 2>&1; then
+            skip=true
+          fi
+          echo "Sample ${latest} -> ${image}:${tag} (skip=${skip})"
+          { echo "image=${image}"; echo "tag=${tag}"; echo "skip=${skip}"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      IMAGE: ${{ needs.check.outputs.image }}
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Import sample dump
+        run: scripts/build-data.sh "linux/${{ matrix.arch }}"
+      - name: Verify dump version matches tag
+        run: |
+          version="$(cat build/SAMPLE_VERSION)"
+          [[ "${version%%-*}" == "$TAG" ]] || { echo "Dump changed during build: $version vs $TAG"; exit 1; }
+      - name: Build and push
+        run: |
+          docker build --platform "linux/${{ matrix.arch }}" \
+            --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" \
+            -t "${IMAGE}:${TAG}-${{ matrix.arch }}" .
+          docker push "${IMAGE}:${TAG}-${{ matrix.arch }}"
+
+  manifest:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ needs.check.outputs.image }}
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create multi-arch tags
+        run: |
+          docker buildx imagetools create \
+            -t "${IMAGE}:${TAG}" -t "${IMAGE}:latest" \
+            "${IMAGE}:${TAG}-amd64" "${IMAGE}:${TAG}-arm64"
