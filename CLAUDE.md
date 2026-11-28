@@ -74,4 +74,5 @@ Connection: `localhost:5432`, database `musicbrainz_db`, schema `musicbrainz`, u
 
 ## Next steps
 
-1. Make the ghcr package public (as `jinahya`: Package settings → Change visibility); it is private by default.
+- Nothing pending. The package is public (anonymous pull works). Monthly cron builds new dumps automatically;
+  watch for failures after MusicBrainz schema changes (bump `MB_IMAGE`).
