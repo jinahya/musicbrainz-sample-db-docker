@@ -18,8 +18,6 @@ docker compose up -d
 | User / password | `musicbrainz` / `musicbrainz` |
 | Main schema | `musicbrainz` (also `cover_art_archive`, `event_art_archive`, `wikidocs`, `statistics`) |
 
-Which tables to map with JPA: [docs/SCHEMA.md](docs/SCHEMA.md).
-
 ## Tags
 
 | Tag | Contents |
