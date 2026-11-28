@@ -67,12 +67,11 @@ Connection: `localhost:5432`, database `musicbrainz_db`, schema `musicbrainz`, u
 
 ## Status (2026-11-28)
 
-- Verified locally on arm64: image `musicbrainz-sample-db:20261101` (dump `20261101-000001`, PG 19.0, 4.4 GB).
-  Smoke test passes. Workflow passes actionlint, scripts pass shellcheck.
-- **Not yet verified:** amd64 build, and the CI workflow (never run).
+- First CI run passed ([run 46127379366](https://github.com/jinahya/musicbrainz-sample-db-docker/actions/runs/46127379366)):
+  both arches built (~12 min each), smoke-tested and pushed; `ghcr.io/jinahya/musicbrainz-sample-db:20261101`
+  and `:latest` are multi-arch (amd64 + arm64). PG 19.0.
+- Runner disk is not a constraint: ubuntu-24.04 runners have 145 GB, 85-106 GB free before cleanup.
 
 ## Next steps
 
-1. Trigger first CI run: `gh workflow run build -R jinahya/musicbrainz-sample-db-docker` (or Actions tab),
-   watch it, fix failures (likely spots: runner disk space, ghcr login/permissions, `imagetools create`).
-2. Make the ghcr package public (Package settings → Change visibility); it is private by default.
+1. Make the ghcr package public (as `jinahya`: Package settings → Change visibility); it is private by default.
