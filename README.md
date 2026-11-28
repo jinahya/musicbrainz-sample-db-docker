@@ -1,6 +1,6 @@
 # musicbrainz-sample-db-docker
 
-Builds `musicbrainz-sample-db`: PostgreSQL (latest) with the official [MusicBrainz](https://musicbrainz.org) **sample dump** preloaded.
+Builds [`ghcr.io/jinahya/musicbrainz-sample-db`](https://github.com/jinahya/musicbrainz-sample-db-docker/pkgs/container/musicbrainz-sample-db): PostgreSQL (latest) with the official [MusicBrainz](https://musicbrainz.org) [sample dump](https://data.metabrainz.org/pub/musicbrainz/data/sample/) preloaded.
 Multi-architecture (`linux/amd64`, `linux/arm64`). Start it and query right away, no import step.
 
 This is an unofficial convenience image, not affiliated with or endorsed by the MetaBrainz Foundation.
@@ -9,6 +9,8 @@ The import uses the official [`musicbrainz-docker`](https://github.com/metabrain
 ## Use
 
 ```bash
+docker run -d --name musicbrainz -p 127.0.0.1:5432:5432 ghcr.io/jinahya/musicbrainz-sample-db:latest
+# or, from a clone of this repository
 docker compose up -d
 ```
 
@@ -33,6 +35,7 @@ The sample dump is a subset of MusicBrainz, republished monthly; rows differ bet
 scripts/build-data.sh                 # native platform -> build/pgdata-<arch>.tar
 docker build --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" -t musicbrainz-sample-db .
 scripts/smoke-test.sh musicbrainz-sample-db   # starts the image, checks the core tables have rows
+IMAGE=musicbrainz-sample-db docker compose up -d
 ```
 
 For a local multi-arch build, run `scripts/build-data.sh linux/amd64` and `scripts/build-data.sh linux/arm64`
@@ -40,7 +43,7 @@ For a local multi-arch build, run `scripts/build-data.sh linux/amd64` and `scrip
 PostgreSQL data files are architecture-specific, so each platform gets its own import.
 
 CI (`.github/workflows/build.yml`) runs monthly on native amd64 and arm64 runners and pushes
-`ghcr.io/<owner>/musicbrainz-sample-db:{YYYYMMDD,latest}`. It skips dumps that are already published.
+`ghcr.io/jinahya/musicbrainz-sample-db:{YYYYMMDD,latest}`. It skips dumps that are already published.
 
 ### Maintenance
 

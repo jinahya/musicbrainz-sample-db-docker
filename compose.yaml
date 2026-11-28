@@ -1,16 +1,17 @@
-# Run the prebuilt image (data already loaded):
+# Run the published image (data already loaded):
 #   docker compose up -d
 # JDBC: jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
 #       user/password: musicbrainz / musicbrainz
 #
-# Override the image, e.g. to use a pinned dump or a registry copy:
-#   IMAGE=ghcr.io/<owner>/musicbrainz-sample-db TAG=20261101 docker compose up -d
+# Pin a dump, or use a locally built image:
+#   TAG=20261101 docker compose up -d
+#   IMAGE=musicbrainz-sample-db docker compose up -d
 
 name: musicbrainz-sample
 
 services:
   db:
-    image: ${IMAGE:-musicbrainz-sample-db}:${TAG:-latest}
+    image: ${IMAGE:-ghcr.io/jinahya/musicbrainz-sample-db}:${TAG:-latest}
     shm_size: "1gb"
     ports:
       - "127.0.0.1:5432:5432"

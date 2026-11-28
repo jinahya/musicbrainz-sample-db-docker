@@ -23,7 +23,8 @@ This repo is only the Docker image and its build. Keep application code and exam
   `ubuntu-24.04` / `ubuntu-24.04-arm` runners (frees disk, imports, removes the MB image, builds,
   smoke-tests, pushes `:<tag>-<arch>`) → `manifest` merges into `:<tag>` and `:latest`.
   Uses `GITHUB_TOKEN` (packages: write), no extra secrets.
-- `compose.yaml` — runs the built image on `127.0.0.1:5432`. Override with `IMAGE=` / `TAG=`.
+- `compose.yaml` — runs `ghcr.io/jinahya/musicbrainz-sample-db:latest` on `127.0.0.1:5432`.
+  Override with `TAG=` (pin a dump) / `IMAGE=musicbrainz-sample-db` (local build).
 - `NOTICE` — data attribution, shipped in the image. `LICENSE` — MIT, repo code only.
 - `build/` — gitignored build output (~3.6 GB tar per arch).
 
@@ -33,7 +34,7 @@ This repo is only the Docker image and its build. Keep application code and exam
 scripts/build-data.sh                       # ~20-30 min, mostly the 349 MB download (slow server)
 docker build --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" -t musicbrainz-sample-db:latest .
 scripts/smoke-test.sh musicbrainz-sample-db:latest
-docker compose up -d
+IMAGE=musicbrainz-sample-db docker compose up -d
 ```
 
 Connection: `localhost:5432`, database `musicbrainz_db`, schema `musicbrainz`, user/password `musicbrainz`.
