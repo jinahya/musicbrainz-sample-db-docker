@@ -62,4 +62,4 @@ contains (annotations, tags, ratings, edit history, editor data), is CC BY-NC-SA
 See the [MusicBrainz data license](https://musicbrainz.org/doc/About/Data_License).
 The license text and attribution are in the image at `/usr/share/doc/musicbrainz-sample-db/` (`COPYING`, [`NOTICE`](NOTICE)).
 
-**Code** in this repository (scripts, Dockerfile, workflow): see [LICENSE](LICENSE).
+**Code** in this repository (scripts, Dockerfile, workflow, docs): [MIT](LICENSE).

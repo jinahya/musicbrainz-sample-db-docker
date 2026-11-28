@@ -20,6 +20,7 @@ Image: `ghcr.io/jinahya/musicbrainz-sample-db:{YYYYMMDD,latest}` (published by C
 - `Dockerfile` — `FROM postgres:${POSTGRES_TAG}`; `ADD build/pgdata-${TARGETARCH}.tar` into `PGDATA`;
   copies `build/COPYING` + `NOTICE` to `/usr/share/doc/musicbrainz-sample-db/`.
 - `NOTICE` — data attribution and licenses, shipped in the image.
+- `LICENSE` — MIT, repo code only (not the data).
 - `.github/workflows/build.yml` — monthly cron (2nd, 06:00 UTC) + manual dispatch (`force` input).
   Jobs: `check` (read sample/LATEST, skip if tag exists) → `build` matrix on native
   `ubuntu-24.04` / `ubuntu-24.04-arm` runners (frees disk first, removes the MB image after import,
@@ -67,7 +68,7 @@ JDBC: `jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
   data is CC0. `build-data.sh` extracts `COPYING` into `build/` and fails if it isn't BY-NC-SA, as a signal
   to re-check. The Dockerfile ships `COPYING` + `NOTICE` in `/usr/share/doc/musicbrainz-sample-db/`, and
   the OCI license label is `LicenseRef-CC-BY-NC-SA-3.0-US` (SPDX has no US port).
-  Image is unofficial; don't name/brand it as MetaBrainz. Repo code license (LICENSE) is separate (MIT).
+  Image is unofficial; don't name/brand it as MetaBrainz. Repo code license (`LICENSE`, MIT) is separate.
 
 ## Status (2026-11-28)
 
@@ -81,4 +82,3 @@ JDBC: `jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
 1. Trigger first CI run: `gh workflow run build -R jinahya/musicbrainz-sample-db-docker` (or Actions tab),
    watch it, fix failures (likely spots: runner disk space, ghcr login/permissions, `imagetools create`).
 2. Make the ghcr package public (Package settings → Change visibility); it is private by default.
-3. Add LICENSE (MIT) for the repo code; README already links to it.
