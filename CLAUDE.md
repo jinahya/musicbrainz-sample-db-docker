@@ -14,10 +14,14 @@ Image: `ghcr.io/jinahya/musicbrainz-sample-db:{YYYYMMDD,latest}` (published by C
   `metabrainz/musicbrainz-docker-musicbrainz` image on a private network, runs
   `createdb.sh -sample -fetch`, VACUUM ANALYZE, trims WAL, clean stop, exports
   `build/pgdata-<arch>.tar` and `build/SAMPLE_VERSION`. Default platform = Docker host's native arch.
+- `scripts/smoke-test.sh <image> [platform]` — runs the image, fails if the entrypoint ran initdb or core
+  tables are empty. CI runs it before pushing. ~15 s.
+- `docs/SCHEMA.md` — which tables to map for the JPA book (core hierarchy, lookups, extras, mapping notes).
 - `Dockerfile` — `FROM postgres:${POSTGRES_TAG}`; `ADD build/pgdata-${TARGETARCH}.tar` into `PGDATA`.
 - `.github/workflows/build.yml` — monthly cron (2nd, 06:00 UTC) + manual dispatch (`force` input).
   Jobs: `check` (read sample/LATEST, skip if tag exists) → `build` matrix on native
-  `ubuntu-24.04` / `ubuntu-24.04-arm` runners, pushes `:<tag>-<arch>` → `manifest` merges into
+  `ubuntu-24.04` / `ubuntu-24.04-arm` runners (frees disk first, removes the MB image after import,
+  smoke-tests, then pushes `:<tag>-<arch>`) → `manifest` merges into
   `:<tag>` and `:latest`. Uses `GITHUB_TOKEN` (packages: write), no extra secrets.
 - `compose.yaml` — runs the built image on `127.0.0.1:5432`. Override with `IMAGE=` / `TAG=`.
 - `build/` — gitignored build output (~3.6 GB tar per arch).
@@ -62,11 +66,12 @@ JDBC: `jdbc:postgresql://localhost:5432/musicbrainz_db?currentSchema=musicbrainz
 
 - Verified locally on arm64: image `musicbrainz-sample-db:20261101` (dump `20261101-000001`, PG 19.0),
   262,918 artists / 29,965 releases / 2,993,362 recordings / 587,914 tracks, DB 3.6 GB.
-- **Not yet verified:** amd64 build, and the CI workflow (never run).
+- **Not yet verified:** amd64 build, and the CI workflow (never run). Workflow passes actionlint,
+  scripts pass shellcheck; smoke test passes on the local arm64 image.
 
 ## Next steps
 
 1. Trigger first CI run: `gh workflow run build -R jinahya/musicbrainz-sample-db-docker` (or Actions tab),
    watch it, fix failures (likely spots: runner disk space, ghcr login/permissions, `imagetools create`).
 2. Make the ghcr package public (Package settings → Change visibility); it is private by default.
-3. Optionally: add a LICENSE for the repo code; document which tables to map for the JPA book.
+3. Optionally: add a LICENSE for the repo code.

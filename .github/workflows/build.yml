@@ -65,19 +65,37 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Peak usage is ~15 GB (MusicBrainz image, import volumes, exported tar, image layers).
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af >/dev/null
+          df -h /
       - name: Import sample dump
         run: scripts/build-data.sh "linux/${{ matrix.arch }}"
+      - name: Remove import tooling
+        run: |
+          # shellcheck disable=SC2016 # literal $ in the sed pattern
+          docker image rm "$(sed -n 's/^MB_IMAGE="\${MB_IMAGE:-\(.*\)}"$/\1/p' scripts/build-data.sh)" || true
+          df -h /
       - name: Verify dump version matches tag
         run: |
           version="$(cat build/SAMPLE_VERSION)"
           [[ "${version%%-*}" == "$TAG" ]] || { echo "Dump changed during build: $version vs $TAG"; exit 1; }
-      - name: Build and push
+      - name: Build
         run: |
           docker build --platform "linux/${{ matrix.arch }}" \
             --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" \
             --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
             -t "${IMAGE}:${TAG}-${{ matrix.arch }}" .
-          docker push "${IMAGE}:${TAG}-${{ matrix.arch }}"
+          rm -f build/pgdata-*.tar
+          df -h /
+      - name: Smoke test
+        run: scripts/smoke-test.sh "${IMAGE}:${TAG}-${{ matrix.arch }}" "linux/${{ matrix.arch }}"
+      - name: Push
+        run: docker push "${IMAGE}:${TAG}-${{ matrix.arch }}"
 
   manifest:
     needs: [check, build]

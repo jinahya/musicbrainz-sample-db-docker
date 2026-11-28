@@ -20,6 +20,8 @@ docker compose up -d
 | User / password | `musicbrainz` / `musicbrainz` |
 | Main schema | `musicbrainz` (also `cover_art_archive`, `event_art_archive`, `wikidocs`, `statistics`) |
 
+Which tables to map with JPA: [docs/SCHEMA.md](docs/SCHEMA.md).
+
 ## Tags
 
 | Tag | Contents |
@@ -34,6 +36,7 @@ The sample dump is a subset of MusicBrainz, republished monthly; rows differ bet
 ```bash
 scripts/build-data.sh                 # native platform -> build/pgdata-<arch>.tar
 docker build --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" -t musicbrainz-sample-db .
+scripts/smoke-test.sh musicbrainz-sample-db   # starts the image, checks the core tables have rows
 ```
 
 For a local multi-arch build, run `scripts/build-data.sh linux/amd64` and `scripts/build-data.sh linux/arm64`
