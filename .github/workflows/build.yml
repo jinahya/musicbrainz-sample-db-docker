@@ -75,6 +75,7 @@ jobs:
         run: |
           docker build --platform "linux/${{ matrix.arch }}" \
             --build-arg SAMPLE_VERSION="$(cat build/SAMPLE_VERSION)" \
+            --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
             -t "${IMAGE}:${TAG}-${{ matrix.arch }}" .
           docker push "${IMAGE}:${TAG}-${{ matrix.arch }}"
 

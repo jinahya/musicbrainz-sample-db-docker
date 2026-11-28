@@ -1,6 +1,6 @@
-# musicbrainz-sample-db
+# musicbrainz-sample-db-docker
 
-PostgreSQL (latest) with the official [MusicBrainz](https://musicbrainz.org) **sample dump** preloaded.
+Builds `musicbrainz-sample-db`: PostgreSQL (latest) with the official [MusicBrainz](https://musicbrainz.org) **sample dump** preloaded.
 Multi-architecture (`linux/amd64`, `linux/arm64`). Start it and query right away, no import step.
 
 This is an unofficial convenience image. The data comes from the MetaBrainz Foundation's
